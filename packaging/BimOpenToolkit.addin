@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<RevitAddIns>
+  <AddIn Type="Application">
+    <Name>BIM Open Toolkit</Name>
+    <Assembly>BimOpenToolkit\BimOpenToolkit.Revit.dll</Assembly>
+    <AddInId>5B0C7E0E-3C52-4B7B-9D0B-6E5B8F0B7A21</AddInId>
+    <FullClassName>BimOpenToolkit.Revit.App</FullClassName>
+    <VendorId>BOTK</VendorId>
+    <VendorDescription>BIM-Open-Toolkit, github.com/manndevani/BIM-Open-Toolkit</VendorDescription>
+  </AddIn>
+</RevitAddIns>

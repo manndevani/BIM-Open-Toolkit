@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <RootNamespace>BimOpenToolkit.Navisworks</RootNamespace>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <PlatformTarget>x64</PlatformTarget>
+    <DefineConstants>$(DefineConstants);NAVIS$(NavisVersion)</DefineConstants>
+    <DebugType>embedded</DebugType>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <OutputPath>..\..\artifacts\Navisworks\$(NavisVersion)\</OutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\Core\**\*.cs" LinkBase="Core" />
+    <Compile Include="..\Ui\**\*.cs" LinkBase="Ui" />
+    <PackageReference Include="Speckle.Navisworks.API" Version="$(NavisVersion).*" PrivateAssets="all" ExcludeAssets="runtime" />
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.IO.Compression.FileSystem" />
+  </ItemGroup>
+</Project>

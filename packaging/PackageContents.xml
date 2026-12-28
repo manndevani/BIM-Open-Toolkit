@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ApplicationPackage SchemaVersion="1.0" AutodeskProduct="Navisworks" ProductType="Application" Name="BIM Open Toolkit"
+  Description="Clash grouping, clash reports, search sets and property export" AppVersion="1.0.0"
+  Author="BIM-Open-Toolkit contributors" ProductCode="{0D6B3E52-6C0A-4F5C-8E0C-6D2A3B1C9F10}" UpgradeCode="{B1F2C3D4-7A7E-4B53-9C2A-2F4D5E6A7B80}">
+  <CompanyDetails Name="BIM-Open-Toolkit contributors" Url="https://github.com/manndevani/BIM-Open-Toolkit" />
+  <Components Description="Navisworks Manage 2024">
+    <RuntimeRequirements OS="Win64" Platform="NAVMAN" SeriesMin="Nw21" SeriesMax="Nw21" />
+    <ComponentEntry AppName="BimOpenToolkit" AppType="ManagedPlugin" ModuleName="./Contents/2024/BimOpenToolkit.Navisworks.dll" />
+  </Components>
+  <Components Description="Navisworks Manage 2025">
+    <RuntimeRequirements OS="Win64" Platform="NAVMAN" SeriesMin="Nw22" SeriesMax="Nw22" />
+    <ComponentEntry AppName="BimOpenToolkit" AppType="ManagedPlugin" ModuleName="./Contents/2025/BimOpenToolkit.Navisworks.dll" />
+  </Components>
+  <Components Description="Navisworks Manage 2026">
+    <RuntimeRequirements OS="Win64" Platform="NAVMAN" SeriesMin="Nw23" SeriesMax="Nw23" />
+    <ComponentEntry AppName="BimOpenToolkit" AppType="ManagedPlugin" ModuleName="./Contents/2026/BimOpenToolkit.Navisworks.dll" />
+  </Components>
+  <Components Description="Navisworks Manage 2027">
+    <RuntimeRequirements OS="Win64" Platform="NAVMAN" SeriesMin="Nw24" SeriesMax="Nw24" />
+    <ComponentEntry AppName="BimOpenToolkit" AppType="ManagedPlugin" ModuleName="./Contents/2027/BimOpenToolkit.Navisworks.dll" />
+  </Components>
+</ApplicationPackage>

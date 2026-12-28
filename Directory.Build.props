@@ -1,0 +1,21 @@
+<Project>
+  <PropertyGroup>
+    <Version>1.0.0</Version>
+    <Company>BIM-Open-Toolkit contributors</Company>
+    <Product>BIM-Open-Toolkit</Product>
+    <Copyright>MIT licence</Copyright>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <RevitVersion Condition="'$(RevitVersion)' == ''">2027</RevitVersion>
+    <NavisVersion Condition="'$(NavisVersion)' == ''">2027</NavisVersion>
+  </PropertyGroup>
+  <!-- One intermediate folder per product version, so versions can build side by side. -->
+  <PropertyGroup Condition="$(MSBuildProjectName.Contains('Revit'))">
+    <BaseIntermediateOutputPath>obj\$(RevitVersion)\</BaseIntermediateOutputPath>
+    <DefaultItemExcludes>$(DefaultItemExcludes);obj\**</DefaultItemExcludes>
+  </PropertyGroup>
+  <PropertyGroup Condition="$(MSBuildProjectName.Contains('Navisworks'))">
+    <BaseIntermediateOutputPath>obj\$(NavisVersion)\</BaseIntermediateOutputPath>
+    <DefaultItemExcludes>$(DefaultItemExcludes);obj\**</DefaultItemExcludes>
+  </PropertyGroup>
+</Project>
