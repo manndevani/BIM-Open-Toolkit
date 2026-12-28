@@ -39,3 +39,12 @@ Copy-Item "$root\packaging\PackageContents.xml" $bundle
 Copy-Item "$root\packaging\*.ps1", "$root\packaging\*.cmd", "$root\LICENSE", "$root\README.md" "$dist\BIM-Open-Toolkit"
 Compress-Archive "$dist\BIM-Open-Toolkit" "$dist\BIM-Open-Toolkit.zip"
 Write-Host "Created $dist\BIM-Open-Toolkit.zip" -ForegroundColor Green
+
+# Package for the Autodesk store. Only versions tested in Revit may be listed there.
+$store = "$dist\Autodesk-Store\BimOpenToolkit.Revit.bundle"
+New-Item -ItemType Directory -Force "$store\Contents" | Out-Null
+Copy-Item "$dist\BIM-Open-Toolkit\Revit\2027" "$store\Contents" -Recurse
+Copy-Item "$root\packaging\PackageContents.Revit.xml" "$store\PackageContents.xml"
+Copy-Item "$root\LICENSE" "$store\Contents"
+Compress-Archive $store "$dist\Autodesk-Store\BimOpenToolkit.Revit.bundle.zip"
+Write-Host "Created $dist\Autodesk-Store\BimOpenToolkit.Revit.bundle.zip" -ForegroundColor Green

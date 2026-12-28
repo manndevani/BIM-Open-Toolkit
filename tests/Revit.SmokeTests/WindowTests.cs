@@ -44,16 +44,24 @@ namespace BimOpenToolkit.SmokeTests
             _ui = ui; _out = output;
             _cases = new Queue<Case>(new[]
             {
-                new Case("Export", "ExportSheetsCommand", w => Press(w, "Tick shown"), w => Tick(w, "DWG"), w => Press(w, "Export"), w => Expect(w, "6 file(s) exported.")),
+                new Case("Export", "ExportSheetsCommand", w => Press(w, "Tick shown"), w => Tick(w, "DWG"), w => Press(w, "Export"), w => Expect(w, "16 file(s) exported.")),
                 new Case("Export", "ExportDataCommand"),
-                new Case("Edit", "ParametersCommand", w => Press(w, "Tick shown")),
-                new Case("Edit", "RenameCommand", w => Press(w, "Tick shown"), w => Text(w, 3, "Z-"), w => Expect(w, "3 of 3 ticked item(s) will be renamed."), w => Press(w, "Rename"), w => Expect(w, "3 item(s) renamed.")),
+                new Case("Edit", "ParametersCommand", w => Choose(w, "Walls"), w => Press(w, "Tick shown")),
+                new Case("Edit", "RenameCommand", w => Press(w, "Tick shown"), w => Text(w, 3, "ARC-"), w => Expect(w, "8 of 8 ticked item(s) will be renamed."), w => Picture(w, "RenamePreview"), w => Press(w, "Rename"), w => Expect(w, "8 item(s) renamed.")),
                 new Case("Check", "WarningsCommand", w => Find<DataGrid>(w).First().SelectedIndex = 0),
                 new Case("Check", "HealthCommand"),
-                new Case("Check", "FindCommand", w => Text(w, 0, "999999999"), w => Press(w, "Find"), w => Expect(w, "None of these ids are in this model."))
+                new Case("Check", "FindCommand", w => Text(w, 0, "999999999"), w => Press(w, "Find"), w => Expect(w, "None of these ids are in this model.")),
+                new Case("Help", "AboutCommand")
             });
             _timer.Tick += (s, e) => Tick();
             _timer.Start();
+            _ui.DialogBoxShowing += (s, e) =>
+            {
+                if (_current?.Command != "AboutCommand" || !(e is Autodesk.Revit.UI.Events.TaskDialogShowingEventArgs about)) return;
+                _log.Add((about.Message.StartsWith("BIM Open Toolkit ") ? "PASS" : "FAIL") + " dialog AboutCommand: " + about.Message);
+                e.OverrideResult((int)TaskDialogResult.Close);
+                _current = null;
+            };
         }
 
         public void Next()
@@ -112,10 +120,10 @@ namespace BimOpenToolkit.SmokeTests
             var path = Path.Combine(_out, "import.xlsx");
             ParameterWorkbook.Export(path, "Walls", walls, new[] { comments });
             var book = Xlsx.Read(path);
-            for (var i = 1; i < book[0].Rows.Count; i++) book[0].Rows[i][2] = "Imported " + i;
+            for (var i = 1; i < book[0].Rows.Count; i++) book[0].Rows[i][2] = i % 2 == 0 ? "Fire rating 60 min" : "Fire rating 90 min";
             Xlsx.Write(path, book.ToArray());
             var type = AppDomain.CurrentDomain.GetAssemblies().First(a => a.GetName().Name == "BimOpenToolkit.Revit").GetType("BimOpenToolkit.Revit.Tools.ParametersCommand")!;
-            _current = new Case("", "ImportReview", w => Press(w, "Apply changes"), w => Expect(w, $"{walls.Count} value(s) changed, 0 skipped. Undo once to revert."));
+            _current = new Case("", "ImportReview", w => Picture(w, "ImportPreview"), w => Press(w, "Apply changes"), w => Expect(w, $"{walls.Count} value(s) changed, 0 skipped. Undo once to revert."));
             _step = _waited = 0;
             type.GetMethod("Import", BindingFlags.NonPublic | BindingFlags.Static)!.Invoke(null, new object[] { doc, path, _ui.MainWindowHandle });
         }
@@ -124,6 +132,7 @@ namespace BimOpenToolkit.SmokeTests
         private static void Expect(Window w, string status) { if (Status(w) != status) throw new Exception($"expected '{status}', got '{Status(w)}'"); }
         private static void Press(Window w, string text) => Find<Button>(w).First(b => (string)b.Content == text && b.IsEnabled).RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
         private static void Tick(Window w, string text) => Find<CheckBox>(w).First(c => c.Content as string == text).IsChecked = true;
+        private static void Choose(Window w, string start) { var c = Find<System.Windows.Controls.ComboBox>(w).First(); c.SelectedItem = c.Items.Cast<object>().First(i => i.ToString()!.StartsWith(start)); }
         private static void Text(Window w, int index, string text) => Find<TextBox>(w).ElementAt(index).Text = text;
 
         private static IEnumerable<T> Find<T>(DependencyObject root) where T : DependencyObject
@@ -138,7 +147,7 @@ namespace BimOpenToolkit.SmokeTests
 
         private void Picture(Window w, string name)
         {
-            var bitmap = new RenderTargetBitmap((int)w.ActualWidth, (int)w.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+            var bitmap = new RenderTargetBitmap((int)(w.ActualWidth * 1.5), (int)(w.ActualHeight * 1.5), 144, 144, PixelFormats.Pbgra32);
             bitmap.Render(w);
             var png = new PngBitmapEncoder();
             png.Frames.Add(BitmapFrame.Create(bitmap));

@@ -27,14 +27,20 @@ namespace BimOpenToolkit.Revit
             Add<WarningsCommand>(check, "Warnings\nManager", "\uE7BA", "Group, find and export the warnings in this model.");
             Add<HealthCommand>(check, "Model\nHealth", "\uE95E", "Measure what makes a model slow or untidy. Changes nothing.");
             Add<FindCommand>(check, "Find\nby ID", "\uE721", "Select elements from a list of element ids or unique ids.");
+            Add<AboutCommand>(app.CreateRibbonPanel(Tab, "Help"), "Help &\nAbout", "\uE897", "Help, privacy policy and version.", typeof(AlwaysAvailable).FullName);
             return Result.Succeeded;
         }
 
         public Result OnShutdown(UIControlledApplication app) => Result.Succeeded;
 
-        private static void Add<T>(RibbonPanel panel, string text, string glyph, string tip) where T : IExternalCommand =>
-            panel.AddItem(new PushButtonData(typeof(T).Name, text, Assembly.GetExecutingAssembly().Location, typeof(T).FullName)
-            { ToolTip = tip, LargeImage = Icon(glyph, 32), Image = Icon(glyph, 16) });
+        private static void Add<T>(RibbonPanel panel, string text, string glyph, string tip, string? availability = null) where T : IExternalCommand
+        {
+            var button = new PushButtonData(typeof(T).Name, text, Assembly.GetExecutingAssembly().Location, typeof(T).FullName)
+            { ToolTip = tip, LargeImage = Icon(glyph, 32), Image = Icon(glyph, 16) };
+            if (availability != null) button.AvailabilityClassName = availability;
+            button.SetContextualHelp(new ContextualHelp(ContextualHelpType.Url, AboutCommand.Help)); // F1
+            panel.AddItem(button);
+        }
 
         private static ImageSource Icon(string glyph, int size)
         {

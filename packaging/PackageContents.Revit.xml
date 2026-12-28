@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ApplicationPackage SchemaVersion="1.0" AutodeskProduct="Revit" ProductType="Application" Name="BIM Open Toolkit for Revit"
+  Description="Sheet export, Excel parameters, bulk rename and model checks" AppVersion="1.0.1"
+  Author="BIM-Open-Toolkit contributors" ProductCode="{7C1E5B0A-93D4-4C2E-A6F1-58B0D7E42A31}" UpgradeCode="{2A9F6D14-0E7B-4F83-B5C6-91D3E8A70C52}">
+  <CompanyDetails Name="BIM-Open-Toolkit contributors" Url="https://github.com/manndevani/BIM-Open-Toolkit" />
+  <Components Description="Revit 2027">
+    <RuntimeRequirements OS="Win64" Platform="Revit" SeriesMin="R2027" SeriesMax="R2027" />
+    <ComponentEntry AppName="BimOpenToolkit" ModuleName="./Contents/2027/BimOpenToolkit.addin" />
+  </Components>
+</ApplicationPackage>

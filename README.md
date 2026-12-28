@@ -32,7 +32,7 @@ They run entirely on your computer: no account, no telemetry, no internet connec
 4. Start Revit. It will say the add-in is unsigned; choose **Always Load**.
 
 In Revit, use the **BIM Open Toolkit** tab. In Navisworks, use the **Tool add-ins** tab.
-To remove everything, run `Uninstall.cmd`.
+To remove everything, run `Uninstall.cmd`. See the [help page](https://github.com/manndevani/BIM-Open-Toolkit/blob/main/docs/HELP.md) for how to use each Revit tool, and the [privacy policy](https://github.com/manndevani/BIM-Open-Toolkit/blob/main/docs/PRIVACY.md).
 
 ## Supported versions
 
@@ -73,6 +73,13 @@ This runs the unit tests, builds every version, and creates `dist\BIM-Open-Toolk
 | `tests/Revit.SmokeTests` | Add-in that runs the Revit tools on a model it builds, inside Revit 2027 |
 
 Bug reports and pull requests are welcome. Please include your Revit or Navisworks version.
+
+## Support this project
+
+The toolkit is free. If it saves you time, you can support its development:
+
+- [Sponsor on GitHub](https://github.com/sponsors/manndevani)
+- [Buy me a coffee](https://buymeacoffee.com/manndevani)
 
 ## Licence
 

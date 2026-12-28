@@ -59,6 +59,7 @@ namespace BimOpenToolkit.SmokeTests
                 doc = app.NewProjectDocument(UnitSystem.Metric);
                 Build(doc);
                 Tests(doc);
+                Present(doc);
                 doc.SaveAs(Path.Combine(_out, "test.rvt")); // opened afterwards for checking the windows by hand
             }
             catch (Exception ex) { _log.Add("FAIL setup: " + ex); }
@@ -96,6 +97,19 @@ namespace BimOpenToolkit.SmokeTests
                     _sheets.Add(s);
                 }
                 Viewport.Create(doc, _sheets[0].Id, plan.Id, new XYZ(1, 1, 0));
+            });
+        }
+
+        /// <summary>Gives the model realistic names, so the window pictures can be used as documentation.</summary>
+        private void Present(Document doc)
+        {
+            Common.Transact(doc, "Present", () =>
+            {
+                var names = new[] { "A101|Ground Floor Plan", "A102|First Floor Plan", "A103|Roof Plan", "A201|North Elevation", "A202|South Elevation", "A301|Building Sections", "A401|Stair Details", "A501|Door Schedule" };
+                while (_sheets.Count < names.Length) _sheets.Add(ViewSheet.Create(doc, ElementId.InvalidElementId));
+                foreach (var s in _sheets) s.SheetNumber = Guid.NewGuid().ToString("N");
+                for (var i = 0; i < names.Length; i++) { _sheets[i].SheetNumber = names[i].Split('|')[0]; _sheets[i].Name = names[i].Split('|')[1]; }
+                foreach (var w in new FilteredElementCollector(doc).OfClass(typeof(Wall))) w.get_Parameter(BuiltInParameter.ALL_MODEL_INSTANCE_COMMENTS).Set("");
             });
         }
 
