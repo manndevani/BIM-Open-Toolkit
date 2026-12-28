@@ -32,7 +32,7 @@ namespace BimOpenToolkit.SmokeTests
         private void OpenModel(object? sender, Autodesk.Revit.UI.Events.IdlingEventArgs e)
         {
             var ui = (UIApplication)sender!;
-            ui.Idling -= OpenModel;
+            if (_windows != null) { _windows.Next(); return; } // Revit forbids subscribing to Idling from inside Idling
             ui.OpenAndActivateDocument(Path.Combine(_out, "test.rvt"));
             _windows = new WindowTests(ui, _out);
         }

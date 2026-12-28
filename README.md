@@ -39,7 +39,7 @@ To remove everything, run `Uninstall.cmd`.
 | Product | Versions | Tested in the real application |
 |---|---|---|
 | Revit | 2024, 2025, 2026 | No, these only compile so far |
-| Revit | 2027 | Yes for the logic of every tool; the windows are not fully checked yet |
+| Revit | 2027 | Yes: automated tests run every tool and open every window on a small test model |
 | Navisworks Manage | 2024, 2025, 2026, 2027 | No, these only compile so far |
 
 Try the untested versions on a copy of your model first, and please report what you find.

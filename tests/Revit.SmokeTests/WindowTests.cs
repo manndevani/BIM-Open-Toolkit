@@ -37,7 +37,7 @@ namespace BimOpenToolkit.SmokeTests
         private readonly DispatcherTimer _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
         private Case? _current;
         private int _step, _waited;
-        private bool _importDone, _busy;
+        private bool _importDone, _done;
 
         public WindowTests(UIApplication ui, string output)
         {
@@ -54,12 +54,11 @@ namespace BimOpenToolkit.SmokeTests
             });
             _timer.Tick += (s, e) => Tick();
             _timer.Start();
-            _ui.Idling += Next;
         }
 
-        private void Next(object? sender, Autodesk.Revit.UI.Events.IdlingEventArgs e)
+        public void Next()
         {
-            if (_current != null) return;
+            if (_done || _current != null) return;
             if (_cases.Count > 0)
             {
                 _current = _cases.Dequeue(); _step = _waited = 0;
@@ -69,7 +68,7 @@ namespace BimOpenToolkit.SmokeTests
                 return;
             }
             if (!_importDone) { _importDone = true; Import(); return; }
-            _ui.Idling -= Next;
+            _done = true;
             _timer.Stop();
             _log.Add("DONE");
             File.WriteAllLines(Path.Combine(_out, "windows.txt"), _log);
@@ -77,7 +76,7 @@ namespace BimOpenToolkit.SmokeTests
 
         private void Tick()
         {
-            if (_busy || _current == null) return;
+            if (_current == null) return;
             // A message box blocks the tool; accept it the way a user would.
             var box = FindWindow("#32770", "Bulk Rename");
             if (box != IntPtr.Zero) { SendMessage(box, 0x0111, (IntPtr)1, IntPtr.Zero); return; }

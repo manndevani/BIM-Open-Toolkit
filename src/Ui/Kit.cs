@@ -108,7 +108,12 @@ namespace BimOpenToolkit.Ui
         public static Button Button(string text, Action click, bool primary = false)
         {
             var b = new Button { Content = text, Padding = new Thickness(14, 5, 14, 5), MinWidth = 78, VerticalAlignment = VerticalAlignment.Center };
-            if (primary) { b.Background = Accent; b.Foreground = Brushes.White; b.FontWeight = FontWeights.SemiBold; }
+            if (primary)
+            {
+                b.Background = Accent; b.Foreground = Brushes.White; b.FontWeight = FontWeights.SemiBold;
+                // A disabled button turns pale grey, where white text cannot be read.
+                b.IsEnabledChanged += (s, e) => b.Foreground = b.IsEnabled ? Brushes.White : Muted;
+            }
             b.Click += (s, e) => click();
             return b;
         }
