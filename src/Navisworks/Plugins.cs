@@ -27,7 +27,7 @@ namespace BimOpenToolkit.Navisworks
             var test = Kit.Combo(tests.Select(t => (object)$"{t.DisplayName} ({Clashes.Results(t).Count()})"), 260);
             var modes = new[] { "Level", "Grid intersection", "Level and grid", "Element in selection A", "Element in selection B" };
             var mode = Kit.Combo(modes, 180);
-            var regroup = Kit.Check("Also regroup clashes that are already in groups");
+            var regroup = Kit.Check("Also regroup clashes already in groups (notes written on those groups are lost)");
             var grid = Kit.Table(("Group", "Name", 4), ("Clashes", "Count", 1));
             var plan = new List<NamedGroup<ClashResult>>();
             Button? apply = null;
