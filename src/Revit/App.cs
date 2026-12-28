@@ -11,6 +11,8 @@ namespace BimOpenToolkit.Revit
     public class App : IExternalApplication
     {
         private const string Tab = "BIM Open Toolkit";
+        // Readable on both the light and the dark Revit theme.
+        private static readonly Brush IconColour = new SolidColorBrush(Color.FromRgb(0x2B, 0x9F, 0xD4));
 
         public Result OnStartup(UIControlledApplication app)
         {
@@ -37,7 +39,7 @@ namespace BimOpenToolkit.Revit
         private static ImageSource Icon(string glyph, int size)
         {
             var text = new FormattedText(glyph, System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
-                new Typeface("Segoe MDL2 Assets"), size * 0.8, Ui.Kit.Accent, 1.0);
+                new Typeface("Segoe MDL2 Assets"), size * 0.8, IconColour, 1.0);
             var visual = new DrawingVisual();
             using (var dc = visual.RenderOpen())
                 dc.DrawText(text, new Point((size - text.Width) / 2, (size - text.Height) / 2));

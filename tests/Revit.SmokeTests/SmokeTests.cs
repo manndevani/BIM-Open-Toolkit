@@ -16,13 +16,25 @@ namespace BimOpenToolkit.SmokeTests
     public class SmokeApp : IExternalApplication
     {
         private string _out = "";
+        private WindowTests? _windows;
         private readonly List<string> _log = new List<string>();
 
         public Result OnStartup(UIControlledApplication app)
         {
             _out = Environment.GetEnvironmentVariable("BOTK_SMOKE") ?? "";
-            if (_out.Length > 0) app.ControlledApplication.ApplicationInitialized += (s, e) => RunAll((Application)s!);
+            if (_out.Length > 0) {
+                app.ControlledApplication.ApplicationInitialized += (s, e) => RunAll((Application)s!);
+                app.Idling += OpenModel;
+            }
             return Result.Succeeded;
+        }
+
+        private void OpenModel(object? sender, Autodesk.Revit.UI.Events.IdlingEventArgs e)
+        {
+            var ui = (UIApplication)sender!;
+            ui.Idling -= OpenModel;
+            ui.OpenAndActivateDocument(Path.Combine(_out, "test.rvt"));
+            _windows = new WindowTests(ui, _out);
         }
 
         public Result OnShutdown(UIControlledApplication app) => Result.Succeeded;
@@ -40,11 +52,14 @@ namespace BimOpenToolkit.SmokeTests
         {
             Directory.CreateDirectory(_out);
             Document? doc = null;
+            // Nobody is there to click OK, so accept warnings. Errors still fail the test.
+            app.FailuresProcessing += (s, e) => e.GetFailuresAccessor().DeleteAllWarnings();
             try
             {
                 doc = app.NewProjectDocument(UnitSystem.Metric);
                 Build(doc);
                 Tests(doc);
+                doc.SaveAs(Path.Combine(_out, "test.rvt")); // opened afterwards for checking the windows by hand
             }
             catch (Exception ex) { _log.Add("FAIL setup: " + ex); }
             finally
@@ -77,7 +92,7 @@ namespace BimOpenToolkit.SmokeTests
                 {
                     var s = ViewSheet.Create(doc, ElementId.InvalidElementId);
                     s.SheetNumber = n;
-                    s.Name = "Plan: L1/East"; // same name on purpose, with characters Windows forbids
+                    s.Name = "Plan L1/East"; // same name on purpose, with a character Windows forbids in file names
                     _sheets.Add(s);
                 }
                 Viewport.Create(doc, _sheets[0].Id, plan.Id, new XYZ(1, 1, 0));
@@ -93,7 +108,7 @@ namespace BimOpenToolkit.SmokeTests
                 var o = new SheetExportOptions { Folder = Out("sheets"), Template = "{Name}", Pdf = true, Dwg = true };
                 var r = SheetExporter.Export(doc, _sheets, o);
                 Check(r.All(x => x.Ok), string.Join(" | ", r.Select(x => x.File + "=" + x.Outcome)));
-                Equal(6, Directory.GetFiles(o.Folder).Count(f => f.EndsWith(".pdf") || f.EndsWith(".dwg")), "files");
+                Equal(6, Directory.GetFiles(o.Folder).Length, "files, with no strays");
                 Check(SheetExporter.Export(doc, _sheets, o).All(x => x.Outcome.StartsWith("Skipped")), "existing files must be kept");
             });
             Test("sheet export: combined PDF and tokens", () =>

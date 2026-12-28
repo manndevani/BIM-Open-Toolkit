@@ -70,7 +70,7 @@ namespace BimOpenToolkit.Revit.Services
                 progress?.Invoke(i, names[i]);
                 var ids = new List<ElementId> { sheets[i].Id };
                 if (o.Pdf && !o.CombinePdf) results.Add(One(o, names[i] + ".pdf", name => ExportPdf(doc, o.Folder, name, ids)));
-                if (o.Dwg) results.Add(One(o, names[i] + ".dwg", name => doc.Export(o.Folder, name, ids, DwgOptions(doc, o.DwgSetup))));
+                if (o.Dwg) results.Add(One(o, names[i] + ".dwg", name => ExportDwg(doc, o, name, ids)));
             }
             return results;
         }
@@ -96,6 +96,15 @@ namespace BimOpenToolkit.Revit.Services
         {
             using (var options = new PDFExportOptions { Combine = true, FileName = name, PaperFormat = ExportPaperFormat.Default })
                 return doc.Export(folder, ids, options);
+        }
+
+        private static bool ExportDwg(Document doc, SheetExportOptions o, string name, ICollection<ElementId> ids)
+        {
+            var plotSettings = Path.Combine(o.Folder, name + ".pcp"); // Revit writes one beside each DWG; nobody asked for it
+            var keep = File.Exists(plotSettings);
+            var ok = doc.Export(o.Folder, name, ids, DwgOptions(doc, o.DwgSetup));
+            if (!keep) File.Delete(plotSettings);
+            return ok;
         }
 
         private static DWGExportOptions DwgOptions(Document doc, string setup)

@@ -36,7 +36,13 @@ To remove everything, run `Uninstall.cmd`.
 
 ## Supported versions
 
-@@STATUS@@
+| Product | Versions | Tested in the real application |
+|---|---|---|
+| Revit | 2024, 2025, 2026 | No, these only compile so far |
+| Revit | 2027 | Yes for the logic of every tool; the windows are not fully checked yet |
+| Navisworks Manage | 2024, 2025, 2026, 2027 | No, these only compile so far |
+
+Try the untested versions on a copy of your model first, and please report what you find.
 
 Navisworks Simulate and Freedom are not supported.
 

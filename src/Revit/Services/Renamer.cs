@@ -34,7 +34,7 @@ namespace BimOpenToolkit.Revit.Services
 
         public static readonly RenameTarget SheetNumbers = new RenameTarget("Sheet numbers", true, RenamePlan.RevitForbidden, AllSheets,
             e => ((ViewSheet)e).SheetNumber, (e, v) => ((ViewSheet)e).SheetNumber = v, e => "");
-        public static readonly RenameTarget SheetNames = new RenameTarget("Sheet names", false, "", AllSheets,
+        public static readonly RenameTarget SheetNames = new RenameTarget("Sheet names", false, RenamePlan.RevitForbidden, AllSheets,
             e => Read(e, BuiltInParameter.SHEET_NAME), (e, v) => Write(e, BuiltInParameter.SHEET_NAME, v), e => "");
         public static readonly RenameTarget ViewNames = new RenameTarget("View names", true, RenamePlan.RevitForbidden, AllViews,
             e => e.Name, (e, v) => e.Name = v, e => ((View)e).ViewType.ToString());
